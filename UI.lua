@@ -24,13 +24,13 @@ end
 function A.StackAbove(frame,anchor)
     frame:SetFrameLevel((anchor and anchor:GetFrameLevel() or 0)+10)
 end
-local function button(f, text, w, h)
+local function button(f, text, w, h, styledIcon)
     local b = CreateFrame("Button", nil, f, "BackdropTemplate")
     b:SetSize(w, h); skin(b)
     A.BlockMouseThrough(b)
     b.text = label(b, text, 0, 0); b.text:ClearAllPoints(); b.text:SetPoint("CENTER")
-    A.roles[b]=text~='' and 'button' or 'icon'
-    if text~='' then
+    A.roles[b]=(text~='' or styledIcon) and 'button' or 'icon'
+    if text~='' or styledIcon then
         A.RegisterButton(b)
         b:SetScript('OnMouseDown',function() A.ButtonInteraction(b,'down') end)
         b:SetScript('OnMouseUp',function() A.ButtonInteraction(b,'up') end)
@@ -53,11 +53,11 @@ local function window(name, w, h)
     f:SetClampedToScreen(true); f:Hide()
     f.heading = label(f, "", 14, -15, "GameFontNormalLarge")
     A.Accent(f.heading)
-    local close = button(f, "X", 24,24); close:SetPoint("TOPRIGHT", -8,-8)
-    close.text:SetPoint("CENTER",0,0)
-    close.text:SetFontObject(GameFontHighlightLarge)
-    A.ApplyFont(close.text,0,true)
+    local close=CreateFrame('Button',nil,f,'UIPanelCloseButton')
+    close:SetSize(32,32); close:SetPoint('TOPRIGHT',-4,-4)
+    A.BlockMouseThrough(close)
     close:SetScript("OnClick", function() f:Hide() end)
+    f.close=close
     return f
 end
 A.Window=window
@@ -199,9 +199,10 @@ function A.RefreshCards()
     local count=#A.db.presets[A.kind]
     local overflow=count>5
     local viewport=overflow and 366 or 330
+    if A.kind=='whisper' and not overflow then viewport=math.max(1,count*67-5) end
     local width=overflow and 300 or 320
     A.SetText(f.heading,A.names[A.kind])
-    f:SetHeight(viewport+118)
+    f:SetHeight(viewport+(A.kind=='whisper' and 92 or 118))
     f.scroll:SetSize(width,viewport)
     f.content:SetSize(width,math.max(1,count*67-5))
     f.scroll.ScrollBar:SetShown(overflow)
@@ -221,7 +222,16 @@ function A.RefreshCards()
         row:SetShown(i<=count)
         if i<=count then
             local p = A.Get(A.kind,i)
-            local app = A.kind == "application"
+            if row.activate then
+                local filled=p.note and p.note:find('%S') and #p.note<=255
+                row.activate:SetEnabled(not not filled)
+                row.activate:SetAlpha(filled and 1 or .4)
+                local active=A.db.activeWhisperID==p.id
+                A.SetText(row.activate.text,active and 'Deactivate' or 'Set Active')
+                A.SetButtonStyle(row.activate,active and 'destructive' or 'success')
+                A.PaintButton(row.activate)
+            end
+            local app = A.IsNoteKind(A.kind)
             local body = app and (p.note or "") or (p.description or "")
             local title = p.title or ""
             local _,fontSize=row.body:GetFont()
@@ -233,7 +243,7 @@ function A.RefreshCards()
                 row.title:SetShown(not app)
                 if not app then preview(not titleEmpty and title or (bodyEmpty and A.L("Empty Template") or ""),row.title,width-66) end
                 row.body:ClearAllPoints(); row.body:SetPoint("TOPLEFT",12,app and -16 or -28)
-                descriptionPreview(not bodyEmpty and body or (app and A.L('Empty Template') or ''),row.body,width-66)
+                descriptionPreview(not bodyEmpty and body or (app and A.L('Empty Template') or ''),row.body,width-(A.kind=='whisper' and 164 or 66))
                 A.previewCaches[row]={title=title,body=body,width=width,language=A.db.language,fontSize=fontSize}
             end
         end
@@ -310,16 +320,17 @@ function A.OpenEditor(index,isNew)
         return
     end
     e:Hide(); e.kind, e.index, e.isNew = A.kind,index,not not isNew
-    local app = e.kind == "application"
+    local app = A.IsNoteKind(e.kind)
     local p = isNew and {} or A.Get(e.kind,index)
     e.delete:SetShown(not isNew)
-    A.SetText(e.heading,app and "Application Template" or (e.kind == "raid" and "Edit Raid Template" or "Edit Dungeon Template"))
+    A.SetText(e.heading,e.kind=="whisper" and "Whisper Template" or app and "Application Template" or (e.kind == "raid" and "Edit Raid Template" or "Edit Dungeon Template"))
     e.titleLabel:SetShown(not app); e.titleHolder:SetShown(not app)
-    A.SetText(e.bodyLabel,app and "Note" or "Description")
+    A.SetText(e.bodyLabel,e.kind=="whisper" and "Message" or app and "Note" or "Description")
     e.bodyLabel:ClearAllPoints(); e.bodyLabel:SetPoint("TOPLEFT",16,app and -55 or -128)
     e.bodyHolder:ClearAllPoints(); e.bodyHolder:SetPoint("TOPLEFT",16,app and -77 or -150)
     e:SetHeight(app and 326 or 399)
-    e.bodyBox:SetMaxLetters(app and 63 or 255)
+    e.bodyBox:SetMaxBytes(e.kind=="whisper" and 255 or 0)
+    e.bodyBox:SetMaxLetters(e.kind=="application" and 63 or 255)
     e.titleBox:SetText(app and "" or (p.title or ""))
     e.bodyBox:SetText(app and (p.note or "") or (p.description or ""))
     e.owner=A.panel
@@ -341,14 +352,14 @@ end
 local function buildPanel(kind)
     A.panel = window("LFGPresetsByWadenownPanel"..kind,344,448)
     local f = A.panel
-    label(f,"LFG Templates By Wadenown",14,-39,"GameFontDisableSmall")
+    if kind~="whisper" then label(f,"LFG Templates By Wadenown",14,-39,"GameFontDisableSmall") end
     f.kind=kind
     f:SetScript("OnHide",function()
         if A.keepOpen then A.keepOpen[kind]=nil end
         if A.editor and A.editor.owner==f then A.editor:Hide() end
     end)
     f.scroll=CreateFrame('ScrollFrame',nil,f,'UIPanelScrollFrameTemplate')
-    f.scroll:SetPoint('TOPLEFT',12,-84); f.scroll:SetSize(320,330)
+    f.scroll:SetPoint('TOPLEFT',12,kind=='whisper' and -44 or -84); f.scroll:SetSize(320,330)
     f.scroll.ScrollBar:Hide()
     f.content=CreateFrame('Frame',nil,f.scroll); f.content:SetSize(320,330)
     f.scroll:SetScrollChild(f.content)
@@ -367,7 +378,7 @@ local function buildPanel(kind)
             local p = A.Get(kind,i)
             local tooltip=A.GetTooltip()
             tooltip:SetOwner(row,"ANCHOR_LEFT")
-            if kind ~= "application" then tooltip:AddLine((p.title or ""):gsub("|","||"),.65,.85,1,true) end
+            if not A.IsNoteKind(kind) then tooltip:AddLine((p.title or ""):gsub("|","||"),.65,.85,1,true) end
             tooltip:AddLine((p.note or p.description or ""):gsub("|","||"),1,1,1,true)
             A.ShowTooltip(row.body,row)
         end)
@@ -388,6 +399,22 @@ local function buildPanel(kind)
         end)
         b:HookScript("OnLeave",function() A.GetTooltip():Hide() end)
         b:SetScript("OnClick",function() A.Activate(kind); A.OpenEditor(i) end)
+        if kind=='whisper' then
+            local activate=button(row,'Set Active',96,26)
+            A.buttons[activate].textOffsetY=-1
+            activate:SetPoint('RIGHT',row,'RIGHT',-52,0)
+            activate:SetMotionScriptsWhileDisabled(true)
+            activate:SetScript('OnClick',function() A.ToggleActiveWhisper(i) end)
+            activate:HookScript('OnEnter',function()
+                local p=A.Get(kind,i)
+                if not p.note or not p.note:find('%S') then
+                    local tooltip=A.GetTooltip(); tooltip:SetOwner(activate,'ANCHOR_RIGHT')
+                    tooltip:SetText(A.L('Please fill the template first.')); A.ShowTooltip()
+                end
+            end)
+            activate:HookScript('OnLeave',function() A.GetTooltip():Hide() end)
+            row.activate=activate
+        end
         f.rows[i]=row
     end
     for i=1,5 do f.makeRow(i) end
@@ -404,11 +431,20 @@ local function buildPanel(kind)
     A.AddLock(f,kind)
     A.AddAttach(f,kind)
     A.AddAutomatic(f,kind)
-    f.persistNote=A.AddPersistCheckbox(f,12,-55)
+    if kind~='whisper' then f.persistNote=A.AddPersistCheckbox(f,12,-55)
+    else
+        f.autoCheck:Hide(); f.attach:Hide(); f.lock:Hide(); f.close:Hide()
+        A.roles[f]='menu'
+        f.dragHeader:EnableMouse(false)
+        f.heading:Hide(); f.footer:Hide()
+        f.menuTitle=label(f,'Whisper Templates',14,-16,'GameFontHighlightSmall')
+        f.addSlot:ClearAllPoints(); f.addSlot:SetPoint('BOTTOMRIGHT',-22,20)
+        table.insert(UISpecialFrames,f:GetName())
+    end
 end
 function A.BuildUI()
     A.panels={}
-    for _,kind in ipairs({'application','dungeon','raid'}) do buildPanel(kind) end
+    for _,kind in ipairs({'application','dungeon','raid','whisper'}) do buildPanel(kind) end
     local e = window("LFGPresetsByWadenownEditor",280,399); A.editor=e
     e:SetFrameStrata('FULLSCREEN_DIALOG')
     A.AddDrag(e)
@@ -424,16 +460,17 @@ function A.BuildUI()
     e.bodyLabel=label(e,"Description",16,-128)
     e.bodyHolder,e.bodyBox=field(e,true); e.bodyHolder:SetSize(e:GetWidth()-32,148)
     e.titleBox:SetScript("OnTabPressed",function() e.bodyBox:SetFocus() end)
-    e.bodyBox:SetScript("OnTabPressed",function() if e.kind~="application" then e.titleBox:SetFocus() end end)
+    e.bodyBox:SetScript("OnTabPressed",function() if not A.IsNoteKind(e.kind) then e.titleBox:SetFocus() end end)
     local hint=label(e,"Ctrl+C to copy, save and close.",16,0,"GameFontHighlightSmall")
     hint:ClearAllPoints(); hint:SetPoint("BOTTOM",0,64)
     e.counter=label(e,"",16,0,"GameFontDisableSmall"); e.counter:ClearAllPoints(); e.counter:SetPoint("BOTTOM",0,81)
     local function count()
-        local app=e.kind=="application"
+        local app=A.IsNoteKind(e.kind)
         local titleLength,bodyLength=strlenutf8(e.titleBox:GetText()),strlenutf8(e.bodyBox:GetText())
-        local atLimit=bodyLength>=(app and 63 or 255) or (not app and titleLength>=31)
+        local atLimit=e.kind=='whisper' and #e.bodyBox:GetText()>=255 or e.kind~='whisper' and (bodyLength>=(app and 63 or 255) or (not app and titleLength>=31))
         e.counter:SetTextColor(atLimit and 1 or .6,atLimit and .2 or .65,atLimit and .2 or .7)
-        if app then A.SetText(e.counter,'%d / 63 note characters',bodyLength)
+        if e.kind=='whisper' then A.SetText(e.counter,'%d / 255 message bytes',#e.bodyBox:GetText())
+        elseif app then A.SetText(e.counter,'%d / 63 note characters',bodyLength)
         else A.SetText(e.counter,'%d / 31 title  |  %d / 255 description',titleLength,bodyLength) end
     end
     local function textChanged(box)
@@ -451,7 +488,7 @@ function A.BuildUI()
     e.titleBox:SetScript("OnTextChanged",textChanged); e.bodyBox:SetScript("OnTextChanged",textChanged)
     e.updateCounter=count
     local save=button(e,"Save",100,28); save:SetPoint("BOTTOMRIGHT",-25,18); save:SetScript("OnClick",A.SaveEditor)
-    A.SetButtonStyle(save,'primary'); e.save=save
+    A.SetButtonStyle(save,'success'); e.save=save
     local delete=button(e,'Delete',100,28); delete:SetPoint('BOTTOMLEFT',25,18)
     A.SetButtonStyle(delete,'tertiary'); e.delete=delete
     local dialog=window('LFGPresetsByWadenownDeleteDialog',310,170); A.deleteDialog=dialog
@@ -481,7 +518,7 @@ function A.BuildUI()
     no:SetScript('OnClick',function() dialog:Hide() end)
     dialog:SetScript('OnHide',function()
         if e:IsShown() and e.session==dialog.session then
-            if e.kind=='application' then e.bodyBox:SetFocus() else e.titleBox:SetFocus() end
+            if A.IsNoteKind(e.kind) then e.bodyBox:SetFocus() else e.titleBox:SetFocus() end
         end
         dialog.session=nil
     end)

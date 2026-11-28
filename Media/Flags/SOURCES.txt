@@ -1,0 +1,7 @@
+flag-icons v7.5.0 by Panayiotis Lipiridis (MIT)
+https://github.com/lipis/flag-icons/tree/v7.5.0
+United Kingdom: https://raw.githubusercontent.com/lipis/flag-icons/v7.5.0/flags/4x3/gb.svg
+Turkiye: https://raw.githubusercontent.com/lipis/flag-icons/v7.5.0/flags/4x3/tr.svg
+License: https://raw.githubusercontent.com/lipis/flag-icons/v7.5.0/LICENSE
+Downloaded SVG artwork rendered to 64x48 and padded with transparency to 64x64 TGA for WoW.
+Original artwork is preserved under tests/fixtures/flags; conversion uses tests/convert-flags.cjs.

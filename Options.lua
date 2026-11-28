@@ -55,9 +55,20 @@ function A.BuildOptions()
     languageLabel:ClearAllPoints(); languageLabel:SetPoint('TOPRIGHT',-160,-71)
     A.languageButtons={}
     for i,language in ipairs({'en','tr'}) do
-        local b=A.Button(f,language=='en' and 'English' or 'Turkish',68,24)
+        local b=A.Button(f,'',68,24,true)
         b:SetPoint('TOPRIGHT',i==1 and -86 or -14,-64)
         b.language=language; A.roles[b]='language'; A.languageButtons[language]=b
+        local flag=b:CreateTexture(nil,'OVERLAY')
+        flag:SetTexture('Interface\\AddOns\\LFGPresetsByWadenown\\Media\\Flags\\'..(language=='en' and 'gb' or 'tr')..'.tga')
+        flag:SetSize(16,16); flag:SetPoint('CENTER')
+        flag:SetSnapToPixelGrid(false); flag:SetTexelSnappingBias(0)
+        b.flag=flag
+        b:HookScript('OnEnter',function()
+            local tooltip=A.GetTooltip()
+            tooltip:SetOwner(b,'ANCHOR_RIGHT')
+            tooltip:SetText(A.L(language=='en' and 'English' or 'Turkish')); A.ShowTooltip()
+        end)
+        b:HookScript('OnLeave',function() A.GetTooltip():Hide() end)
         b:SetScript('OnClick',function() A.SetLanguage(language) end)
     end
     local confirm=A.Window('LFGPresetsByWadenownConfirm',410,165)

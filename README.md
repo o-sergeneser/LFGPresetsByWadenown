@@ -1,11 +1,11 @@
 # LFG Templates By Wadenown
 
-Save and reuse application notes, dungeon listing titles/descriptions and raid listing titles/descriptions beside Blizzard's Group Finder.
+Save and reuse application notes, shared whisper messages, dungeon listing titles/descriptions and raid listing titles/descriptions beside Blizzard's Group Finder.
 
 Open settings with **`/lft`**, **`/lfgtemplates`**, or the **LFG Templates** tab in Dungeons & Raids. The previous `/lfp` and `/lfgpresets` commands remain available as aliases. A launcher is also available in Blizzard's AddOns settings.
 
 - Account-wide templates and preferences, shared across characters.
-- Five empty initial slots per category, with **+ Slot** to add more.
+- Three initial whisper slots and five initial slots in other categories, with **+ Slot** to add more.
 - Classic and Modern themes; English and Turkish interfaces.
 - Independent automatic opening, position and lock settings for each panel.
 - Attach panels to native windows, or drag them independently.
@@ -15,11 +15,21 @@ Open settings with **`/lft`**, **`/lfgtemplates`**, or the **LFG Templates** tab
 
 Open a template and edit its text. **Ctrl+C** copies the current selection through the native EditBox, saves all draft fields and closes the editor. Paste manually into Blizzard's fields. **Save** saves without copying; **X/Escape** discards changes. **Delete** requires confirmation. Enter does not insert hard line breaks; pasted line breaks become spaces. Character limits are 31 for titles, 255 for descriptions and 63 for application notes.
 
+Pending applications show the cancel button above a paper-plane **Send** button, centered vertically in the result row. **Send** whispers the saved active message directly to that listing's current leader. The adjoining **>** arrow opens **Whisper Templates** directly beside that arrow. Click outside the popup to dismiss it; its editor and delete confirmation remain usable. The popup opens beside the arrow, then stays fixed on screen while search rows scroll or get reused. Its editor also stays fixed while typing. Old saved panel positions are ignored. These account-wide templates are shared across every listing category, start with three empty slots, and support the same **+ Slot**, edit, save and delete workflow. Each has one message field and a **Set Active / Deactivate** button; only one can be active, and the selection persists across reloads. Whisper messages are limited to 255 bytes, including multibyte characters.
+
+Empty or whitespace-only whisper templates cannot be activated. **Send** is disabled until a template is active and the leader is available; hovering explains why. Sending and error messages follow the game's normal whisper behavior. Buttons are removed when the application finishes or is cancelled, and while in combat. Opening a template or activating it does not send a message.
+
 Blizzard restrictions prevent arbitrary template autofill into native fields. Note persistence keeps an existing native note rather than writing a template, and does not store that native note across reloads. Another addon with its own persistence enabled can also retain it when our setting is off.
 
 Settings and templates use account-wide `LFGPresetsByWadenownDB` SavedVariables and are written to disk on normal logout/reload. This folder is loaded directly by WoW: no local build step or third-party addon dependency is required.
 
+Turkish labels keep common WoW terminology in English: Dungeon, Raid, Whisper, combat and reload. General interface actions remain Turkish. Language selectors show the UK and Türkiye flags with localized hover labels and a border indicating the current language.
+
+![Whisper Templates in Group Finder](https://raw.githubusercontent.com/o-sergeneser/LFGPresetsByWadenown/v1.0.2/docs/screenshots/Whisper-Templates.png)
+
 ## Bundled media
+
+The downloaded UK and Türkiye flags come from [flag-icons v7.5.0](https://github.com/lipis/flag-icons/tree/v7.5.0), under the MIT license. The original artwork was converted to padded 64×64 TGA textures for WoW; it was not redrawn. Attribution and the license are in `Media/Flags`. Original SVGs and preview PNGs remain in `tests/fixtures/flags` and are excluded from addon packages. To reconvert, install `@resvg/resvg-js` in tests with `npm install --prefix tests --no-save --package-lock=false @resvg/resvg-js` and run `node tests/convert-flags.cjs`.
 
 PT Sans Narrow Bold is bundled under SIL Open Font License 1.1. Copyright (c) 2010 ParaType Ltd. The unmodified font and its license are in `Media/Fonts`. SharedMedia and global Blizzard font changes are not required. The native Group Finder launcher follows its neighboring tabs' font.
 

@@ -4,6 +4,7 @@ local attached, hooked = {}, {}
 local function public(value) return not issecretvalue or not issecretvalue(value) end
 function A.Update()
     if not A.uiReady then return end
+    A.RefreshWhisperControls()
     if InCombatLockdown() then
         A.editor:Hide(); for _,f in pairs(A.panels) do f:Hide() end
         return
@@ -22,30 +23,34 @@ function A.Update()
     A.contextKind=kind
     if A.nativeKind~=kind then A.previewHidden={}; A.keepOpen={}; A.nativeKind=kind end
     for k,f in pairs(A.panels) do
-        local preview=A.preview and A.preview[k]
-        local allowed=A.db.settings[k].automatic or (A.keepOpen and A.keepOpen[k])
-        local show=preview or (k==kind and allowed and not (A.previewHidden and A.previewHidden[k]))
-        if show then
-            local target=preview and A.options or anchor
-            A.Activate(k); A.RefreshCards()
-            if not f.dragging and not (A.editor.dragging and A.editor.kind==k) then
-                local position=A.db.settings[k].position
-                local linked=A.db.settings[k].attached and k==kind and anchor
-                if linked then
-                    A.PlaceAttached(f,anchor,k)
-                else
-                    if preview and not position then
-                        local x=({application=.03,dungeon=.36,raid=.69})[k]
-                        position={x=x,y=.8}
+        if k=='whisper' then
+            if not A.whisperHost or not A.whisperHost:IsVisible() then f:Hide() end
+        else
+            local preview=A.preview and A.preview[k]
+            local allowed=A.db.settings[k].automatic or (A.keepOpen and A.keepOpen[k])
+            local show=preview or (k==kind and allowed and not (A.previewHidden and A.previewHidden[k]))
+            if show then
+                local target=preview and A.options or anchor
+                A.Activate(k); A.RefreshCards()
+                if not f.dragging and not (A.editor.dragging and A.editor.kind==k) then
+                    local position=A.db.settings[k].position
+                    local linked=A.db.settings[k].attached and k==kind and anchor
+                    if linked then
+                        A.PlaceAttached(f,anchor,k)
+                    else
+                        if preview and not position then
+                            local x=({application=.03,dungeon=.36,raid=.69})[k]
+                            position={x=x,y=.8}
+                        end
+                        A.Place(f,target,position)
                     end
-                    A.Place(f,target,position)
                 end
-            end
-            A.StackAbove(f,target)
-            f:Show()
-            if A.editor:IsShown() and A.editor.owner==f then A.StackAbove(A.editor,f) end
-            if A.editor:IsShown() and A.editor.owner==f and A.EditorFollows(k) and not f.dragging and not A.editor.dragging then A.Dock(A.editor,f) end
-        else f:Hide() end
+                A.StackAbove(f,target)
+                f:Show()
+                if A.editor:IsShown() and A.editor.owner==f then A.StackAbove(A.editor,f) end
+                if A.editor:IsShown() and A.editor.owner==f and A.EditorFollows(k) and not f.dragging and not A.editor.dragging then A.Dock(A.editor,f) end
+            else f:Hide() end
+        end
     end
     if kind then A.Activate(kind) else A.kind=nil end
     A.SyncLocks()
@@ -54,6 +59,7 @@ local function attach()
     if not A.uiReady then return end
     A.InstallNotePersistence()
     A.InstallPVELauncher()
+    A.InstallWhisperControls()
     local entry=_G.LFGListFrame and LFGListFrame.EntryCreation
     for _, frame in pairs({entry=entry, dialog=_G.LFGListApplicationDialog, parent=_G.PVEFrame}) do
         if not attached[frame] then
@@ -93,7 +99,7 @@ events:SetScript("OnEvent",function(_,event,name)
         attach()
     elseif event=="ADDON_LOADED" or event=="PLAYER_LOGIN" then attach()
     else
-        if event=='PLAYER_REGEN_ENABLED' then A.InstallNotePersistence(); A.InstallPVELauncher() end
+        if event=='PLAYER_REGEN_ENABLED' then A.InstallNotePersistence(); A.InstallPVELauncher(); A.InstallWhisperControls() end
         A.Update()
     end
 end)

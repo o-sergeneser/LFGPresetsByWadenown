@@ -1,6 +1,6 @@
 # GitHub and CurseForge publishing
 
-No remote repository, upload, token or ZIP has been created by the agent. Use your personal GitHub account, not your work GitLab account. Browser login and Git command-line authentication are separate.
+The project uses https://github.com/o-sergeneser/LFGPresetsByWadenown and CurseForge project 1792677 (LFG Templates). GitHub Actions validates commits and publishes matching version tags to GitHub Releases and CurseForge. Browser author-console access is separate from Git authentication. The setup sections below are retained for recreating the configuration.
 
 ## 1. GitHub repository
 
@@ -31,11 +31,11 @@ No remote repository, upload, token or ZIP has been created by the agent. Use yo
 1. Test the addon in game and run the README validation commands.
 2. Update `## Version` in the TOC and add changes to CHANGELOG.md.
 3. Commit and push to GitHub.
-4. Push an annotated tag matching the TOC version. The current TOC version is 1.0.0:
+4. Push an annotated tag matching the TOC version. For version 1.0.2:
 
 ```text
-git tag -a v1.0.0 -m "Release 1.0.0"
-git push origin v1.0.0
+git tag -a v1.0.2 -m "Release 1.0.2: Whisper Templates"
+git push origin v1.0.2
 ```
 
 5. The Package and release workflow validates, packages with BigWigs Packager and uploads to GitHub Releases and CurseForge. Missing project ID/token or a tag/TOC version mismatch stops the job before upload.
@@ -43,6 +43,10 @@ git push origin v1.0.0
 7. Subsequent updates use a new TOC version and matching tag, for example v1.0.1. Normal commits run validation without publishing a release.
 
 GitHub's automatically generated Source code (zip) is a source snapshot. Users should install the packager's ZIP asset. `.pkgmeta` creates the correct top-level addon directory and excludes tests, docs, CI configuration and the PNG preview while retaining runtime code, TOC, TGA icon, font and font license.
+
+## Project screenshots and description
+
+The 1.0.2 Whisper Templates screenshot is `docs/screenshots/Whisper-Templates.png`. It is embedded in the release changelog and README with a versioned GitHub URL, and excluded from the installed addon ZIP. Updated CurseForge description HTML is prepared in `docs/CurseForge-Description.html`. Description edits and gallery uploads must be published separately through the CurseForge Authors Console; the file-release workflow does not update those project fields.
 
 ## References
 

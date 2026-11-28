@@ -1,6 +1,6 @@
 A={}; UISpecialFrames={}; SlashCmdList={}; mockFrames={}; mockMetrics={measurements=0}; local focus
 local methods={}
-local nilFields={kind=true,owner=true,dragging=true,dockSide=true,Low=true,High=true,returnHeld=true}
+local nilFields={activate=true,ExpirationTime=true,CancelButton=true,resultID=true,SearchPanel=true,ScrollBox=true,kind=true,owner=true,dragging=true,dockSide=true,Low=true,High=true,returnHeld=true}
 local mt={__index=function(_,k) if nilFields[k] then return nil end; return methods[k] or function() end end}
 function CreateFrame(_,name,parent,template)
  local f=setmetatable({scripts={},name=name,parent=parent,shown=true,text='',w=430,h=383},mt)
@@ -58,7 +58,7 @@ function methods:GetValue() return rawget(self,'value') or 0 end
 function methods:GetLeft() return 100 end
 function methods:GetRight() return rawget(self,'right') or 500 end
 function methods:GetTop() return 700 end
-function methods:GetParent() return self.parent end
+function methods:GetParent() return rawget(self,'parent') end
 function methods:GetName() return rawget(self,'name') end
 function methods:GetChildren()
  local children={}
@@ -71,9 +71,14 @@ function methods:StartMoving() self.moving=true end
 function methods:StopMovingOrSizing() self.moving=false end
 function methods:CreateFontString() return CreateFrame('Font',nil,self) end
 methods.CreateTexture=methods.CreateFontString
+function methods:GetNumPoints() return self.point and 1 or 0 end
+function methods:GetPoint() return table.unpack(self.point) end
+function methods:SetEnabled(v) self.enabled=v end
+function methods:IsEnabled() return self.enabled~=false end
 function methods:SetText(t) self.text=t; if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self) end end
 function methods:GetText() return self.text end
 function methods:GetFontString() return rawget(self,'Text') end
+function methods:SetMaxBytes(value) self.maxBytes=value end
 function methods:SetMaxLetters(value) self.maxLetters=value end
 function methods:SetTextColor(r,g,b) self.color={r,g,b} end
 function methods:GetFont() return rawget(self,'fontPath') or 'Fonts\\FRIZQT__.TTF',rawget(self,'fontSize') or 12,rawget(self,'fontFlags') or '' end

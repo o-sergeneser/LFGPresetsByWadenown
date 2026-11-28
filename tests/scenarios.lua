@@ -9,13 +9,13 @@ assert(A.Initialize()); A.BuildUI(); A.BuildOptions()
 A.uiReady=true
 assert(A.db.appearance.theme=='classic')
 for kind in pairs(A.names) do
- assert(#A.db.presets[kind]==5)
+ assert(#A.db.presets[kind]==(kind=='whisper' and 3 or 5))
  for _,slot in ipairs(A.db.presets[kind]) do
-  if kind=='application' then assert(slot.note=='')
+  if A.IsNoteKind(kind) then assert(slot.note=='')
   else assert(slot.title=='' and slot.description=='') end
  end
 end
-print('PASS: fresh installs contain five empty slots in every category')
+print('PASS: fresh installs contain three whisper slots and five slots in other categories')
 local e=A.editor
 local function open(kind,title,body)
  A.editor:Hide()
@@ -476,6 +476,8 @@ end
 GameTooltip.SetText,GameTooltip.AddLine,GameTooltip.ClearLines=oldSetText,oldAddLine,oldClearLines
 print('PASS: all four Persist checkbox hover tooltips use valid wrapped AddLine arguments')
 assert(A.db.language=='en' and A.languageButtons.en.selected and not A.languageButtons.tr.selected)
+assert(A.languageButtons.en.text:GetText()=='' and A.languageButtons.tr.text:GetText()=='')
+assert(A.languageButtons.en.flag and A.languageButtons.tr.flag)
 A.Store('dungeon',1,'Save','Description')
 local sessionBeforeLanguage=A.editor.session
 local draftBeforeLanguage=A.editor.bodyBox:GetText()
@@ -489,7 +491,13 @@ assert(A.editor.save.text:GetText()=='Kaydet' and A.editor.delete.text:GetText()
 assert(A.editor.titleLabel:GetText()=='Başlık' and A.editor.bodyLabel:GetText()=='Not')
 assert(A.deleteDialog.heading:GetText()=='Şablon Silinsin mi?')
 assert(A.deleteDialog.yes.text:GetText()=='Evet, Sil' and A.deleteDialog.no.text:GetText()=='Hayır, Kalsın')
-assert(A.panels.dungeon.heading:GetText()=='Zindan Şablonları')
+assert(A.panels.dungeon.heading:GetText()=='Dungeon Şablonları')
+assert(A.panels.raid.heading:GetText()=='Raid Şablonları')
+assert(A.L('Edit Dungeon Template')=='Dungeon Şablonu' and A.L('Edit Raid Template')=='Raid Şablonu')
+assert(A.L('Dungeon group creation.')=='Dungeon grubu oluşturma.' and A.L('Raid group creation.')=='Raid grubu oluşturma.')
+assert(A.L('Whisper Templates')=='Whisper Şablonları')
+assert(A.L('Whispers are unavailable during combat.'):find('Combat',1,true))
+assert(A.languageButtons.en.text:GetText()=='' and A.languageButtons.tr.text:GetText()=='')
 assert(A.panels.dungeon.rows[1].title:GetText()=='Save' and A.panels.dungeon.rows[1].body:GetText()=='Description')
 assert(A.Get('dungeon',1).title=='Save' and A.Get('dungeon',1).description=='Description')
 assert(A.editor.session==sessionBeforeLanguage and A.editor.bodyBox:GetText()==draftBeforeLanguage)

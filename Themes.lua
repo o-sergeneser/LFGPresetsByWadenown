@@ -2,6 +2,7 @@ local _,A=...
 A.roles={}; A.accents={}
 A.buttons={}
 A.surfaceGrain={}
+A.menuBackgrounds={}
 A.scrollbars={}
 function A.SelectionActive(button)
     if A.roles[button]=='theme' then return button.theme==A.db.appearance.theme end
@@ -21,6 +22,7 @@ local classicButton={bgFile=white,edgeFile='Interface\\Tooltips\\UI-Tooltip-Bord
 local palettes={
     classic={
         normal={bg={.30,.025,.025},edge={.70,.57,.30},text={1,.82,0}},
+        success={bg={.035,.27,.065},edge={.30,.85,.35},text={.78,1,.72}},
         primary={bg={.43,.018,.025},edge={1,.73,.20},text={1,.86,.13}},
         secondary={bg={.25,.17,.075},edge={.70,.48,.24},text={1,.85,.55}},
         tertiary={bg={.13,.13,.14},edge={.61,.62,.63},text={.96,.96,.94}},
@@ -29,6 +31,7 @@ local palettes={
     },
     modern={
         normal={bg={.055,.10,.14},edge={.30,.43,.52},text={.90,.95,1}},
+        success={bg={.025,.23,.075},edge={.25,.80,.40},text={.75,1,.82}},
         primary={bg={.055,.19,.27},edge={.29,.68,.85},text={.88,.97,1}},
         secondary={bg={.085,.13,.17},edge={.37,.52,.61},text={.83,.92,.98}},
         tertiary={bg={.09,.095,.10},edge={.48,.50,.52},text={.92,.94,.95}},
@@ -141,7 +144,7 @@ function A.PaintButton(b)
     local yellow=isClassic and (selected or variant=='normal' or variant=='primary')
     A.ApplyFont(b.text,yellow and 0 or 2)
     local shift=inset and not selector
-    b.text:ClearAllPoints(); b.text:SetPoint('CENTER',shift and 1 or 0,(shift and -1 or 0)+(state.textOffsetY or 0))
+    b.text:ClearAllPoints(); b.text:SetPoint('CENTER',shift and 1 or 0,(shift and -1 or 0)+(state.textOffsetY or -1))
     state.grain:SetVertexColor(isClassic and .65 or .55,isClassic and .50 or .70,isClassic and .30 or .80)
     if variant=='tertiary' then state.grain:SetVertexColor(.55,.55,.55) end
     state.grain:SetAlpha((isClassic and .26 or .07)*opacity)
@@ -185,6 +188,19 @@ end
 function A.PaintSkin(f,input)
     local role=A.roles[f]
     local c=A.db.appearance.theme=='classic'
+    if role=='menu' then
+        f:SetBackdrop(nil)
+        local background=A.menuBackgrounds[f]
+        if not background then
+            background=f:CreateTexture(nil,'BACKGROUND')
+            background:SetAtlas('common-dropdown-bg')
+            background:SetAllPoints(f)
+            A.menuBackgrounds[f]=background
+        end
+        background:SetAlpha(.925*A.db.appearance.opacity)
+        if A.surfaceGrain[f] then A.surfaceGrain[f]:Hide() end
+        return
+    end
     local isButton=role=='button' or role=='theme' or role=='language'
     f:SetBackdrop(c and (role=='window' and classicWindow or (isButton and classicButton or classic)) or modern)
     if A.buttons[f] then A.PaintButton(f); return end
