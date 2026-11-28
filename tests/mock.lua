@@ -101,4 +101,5 @@ function strlenutf8(t) return utf8.len(t) end
 C_Timer={queue={},After=function(_,fn) table.insert(C_Timer.queue,fn) end}
 function flush() local q=C_Timer.queue; C_Timer.queue={}; for _,fn in ipairs(q) do fn() end end
 function hooksecurefunc() end
+function securecallfunction(fn,...) return fn(...) end
 function PanelTemplates_DeselectTab(tab) tab.selected=false end

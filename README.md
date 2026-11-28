@@ -19,7 +19,7 @@ Pending applications show the cancel button above a paper-plane **Send** button,
 
 Empty or whitespace-only whisper templates cannot be activated. **Send** is disabled until a template is active and the leader is available; hovering explains why. Sending and error messages follow the game's normal whisper behavior. Buttons are removed when the application finishes or is cancelled, and while in combat. Opening a template or activating it does not send a message.
 
-Blizzard restrictions prevent arbitrary template autofill into native fields. Note persistence keeps an existing native note rather than writing a template, and does not store that native note across reloads. Another addon with its own persistence enabled can also retain it when our setting is off.
+Blizzard restrictions prevent arbitrary template autofill into native fields. Note persistence keeps an existing native note rather than writing a template, and does not store that native note across reloads. It uses an independent implementation of the direct-show approach also used by EnhanceQoL, with current activity IDs and secure calls to Blizzard's role and popup helpers. Another addon with its own persistence enabled can also retain it when our setting is off. Actual taint behavior still requires in-game verification.
 
 Settings and templates use account-wide `LFGPresetsByWadenownDB` SavedVariables and are written to disk on normal logout/reload. This folder is loaded directly by WoW: no local build step or third-party addon dependency is required.
 

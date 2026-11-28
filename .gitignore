@@ -2,6 +2,7 @@ tests/node_modules/
 tests/.npm-cache/
 tests/*.reference
 .release/
+RELEASE_CHANGELOG.md
 *.zip
 *.log
 .DS_Store

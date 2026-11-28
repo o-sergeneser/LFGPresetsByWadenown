@@ -30,3 +30,19 @@ if(process.env.GITHUB_REF_TYPE==='tag'){
  assert(process.env.GITHUB_REF_NAME===`v${version}`,`Release tag must match TOC version v${version}`);
 }
 console.log('PASS: TOC modules, comment-free runtime sources, SavedVariables, icon, package exclusions and release version');
+
+const {extractChangelog}=require('./release-changelog.cjs');
+const history=fs.readFileSync('CHANGELOG.md','utf8');
+for(const version of ['1.0.0','1.0.1','1.0.2','1.0.3']) {
+ const notes=extractChangelog(history,version);
+ assert(notes.startsWith(`## ${version}`));
+ assert.strictEqual((notes.match(/^## /gm)||[]).length,1);
+ assert(!notes.includes('## Unreleased'));
+ assert(notes.includes('[Full changelog]') && notes.includes('[Previous releases]'));
+}
+assert.throws(()=>extractChangelog(history,'9.9.9'));
+assert.throws(()=>extractChangelog('## 1.0.0\n','1.0.0'));
+assert.throws(()=>extractChangelog('## 1.0.0\na\n## 1.0.0\nb','1.0.0'));
+assert(meta.includes('filename: RELEASE_CHANGELOG.md'));
+assert(fs.readFileSync('.github/workflows/release.yml','utf8').includes('node tests/release-changelog.cjs'));
+console.log('PASS: release notes isolate the exact version, exclude unreleased/history, link history and reject missing/duplicate/empty sections');

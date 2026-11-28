@@ -36,6 +36,8 @@ jobs:
       - run: node tests/run.cjs
       - run: node tests/check-font.cjs
       - run: node tests/check-project.cjs
+      - name: Generate version-specific changelog
+        run: node tests/release-changelog.cjs
       - name: Package and upload
         uses: BigWigsMods/packager@v2
         with:

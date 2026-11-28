@@ -415,13 +415,17 @@ C_LFGList={
 LFGListApplicationDialog_UpdateRoles=function() roles=roles+1 end
 StaticPopupSpecial_Show=function() shows=shows+1 end
 assert(load(A.testNativeShowSource))()
+local nativeShow=LFGListApplicationDialog_Show
+local secureCalls=0
+local previousSecureCall=securecallfunction
+securecallfunction=function(fn,...) secureCalls=secureCalls+1; return fn(...) end
 A.InstallNotePersistence(); local wrapper=LFGListApplicationDialog_Show
 A.InstallNotePersistence(); assert(wrapper==LFGListApplicationDialog_Show)
 local dialog={activityID=1}
 LFGListApplicationDialog_Show(dialog,2)
 assert(currentNote=='my current note' and clears==0 and roles==1 and shows==1 and dialog.resultID==2 and dialog.activityID==2)
 currentNote='manually revised note'; LFGListApplicationDialog_Show(dialog,99)
-assert(currentNote=='manually revised note' and clears==0)
+assert(currentNote=='manually revised note' and clears==0 and secureCalls==4)
 for _,kind in ipairs({'application','dungeon','raid'}) do
  local check=A.panels[kind].persistNote
  check:SetChecked(false); check.scripts.OnClick()
@@ -431,6 +435,7 @@ for _,kind in ipairs({'application','dungeon','raid'}) do
  for _,other in ipairs(A.persistChecks) do assert(other:GetChecked()) end
 end
 A.SetPersistNote(false); A.Initialize(); assert(A.db.persistApplicationNote==false)
+assert(LFGListApplicationDialog_Show==nativeShow)
 LFGListApplicationDialog_Show(dialog,100)
 assert(clears==1 and currentNote=='' and roles==3 and shows==3)
 currentNote='same activity native behavior'; LFGListApplicationDialog_Show(dialog,100)
@@ -438,8 +443,27 @@ assert(currentNote=='same activity native behavior' and clears==1)
 local previous=LFGListApplicationDialog_Show; local thirdParty=0
 LFGListApplicationDialog_Show=function(...) thirdParty=thirdParty+1; return previous(...) end
 A.SetPersistNote(true); LFGListApplicationDialog_Show(dialog,101)
-assert(thirdParty==1 and currentNote=='same activity native behavior' and clears==1)
-print('PASS: shared persistence default/sync across four checkboxes, exact pinned native Show flow, activity changes, manual edits, toggle off/native behavior, saved preference, wrapper coexistence')
+assert(thirdParty==0 and currentNote=='same activity native behavior' and clears==1)
+local ourShow=LFGListApplicationDialog_Show
+local outerCalls=0
+LFGListApplicationDialog_Show=function(...) outerCalls=outerCalls+1; return ourShow(...) end
+local outer=LFGListApplicationDialog_Show
+A.InstallNotePersistence(); assert(LFGListApplicationDialog_Show==outer)
+A.SetPersistNote(false); assert(LFGListApplicationDialog_Show==outer)
+LFGListApplicationDialog_Show(dialog,102)
+assert(outerCalls==1 and thirdParty==1 and clears==2)
+A.SetPersistNote(true); A.InstallNotePersistence(); assert(LFGListApplicationDialog_Show==outer)
+currentNote='retained through outer wrapper'; LFGListApplicationDialog_Show(dialog,103)
+assert(outerCalls==2 and thirdParty==1 and clears==2 and currentNote=='retained through outer wrapper')
+local savedLookup=C_LFGList.GetSearchResultInfo
+C_LFGList.GetSearchResultInfo=function() return nil end
+local beforeShows=shows; LFGListApplicationDialog_Show(dialog,999)
+assert(shows==beforeShows and dialog.resultID==103)
+C_LFGList.GetSearchResultInfo=function(id) return {activityID=id} end
+LFGListApplicationDialog_Show(dialog,104); assert(dialog.activityID==104)
+C_LFGList.GetSearchResultInfo=savedLookup
+securecallfunction=previousSecureCall
+print('PASS: independent direct-show persistence, secure helper calls, modern/legacy activity IDs, unavailable results, toggles/native restore and third-party coexistence')
 A.editor:Hide(); A.preview={}; A.previewHidden={}
 LFGListApplicationDialog:SetFrameLevel(100); LFGListApplicationDialog:Show()
 A.SetAutomatic('application',true); A.Update(); A.Activate('application'); A.OpenEditor(1)

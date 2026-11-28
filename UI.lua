@@ -45,6 +45,7 @@ local function button(f, text, w, h, styledIcon)
     return b
 end
 A.Button=button
+A.headerButtonSize=24
 local function window(name, w, h)
     local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
     f:SetSize(w,h); skin(f); f:SetFrameStrata("FULLSCREEN_DIALOG"); f:EnableMouse(true)
@@ -54,7 +55,7 @@ local function window(name, w, h)
     f.heading = label(f, "", 14, -15, "GameFontNormalLarge")
     A.Accent(f.heading)
     local close=CreateFrame('Button',nil,f,'UIPanelCloseButton')
-    close:SetSize(32,32); close:SetPoint('TOPRIGHT',-4,-4)
+    close:SetSize(A.headerButtonSize,A.headerButtonSize); close:SetPoint('TOPRIGHT',-8,-8)
     A.BlockMouseThrough(close)
     close:SetScript("OnClick", function() f:Hide() end)
     f.close=close

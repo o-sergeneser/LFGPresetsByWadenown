@@ -10,18 +10,28 @@ function A.RefreshPersistHitRects()
 end
 function A.InstallNotePersistence()
     if not A.db or InCombatLockdown() then return end
-    local original=_G.LFGListApplicationDialog_Show
-    if type(original)~='function' or original==A.noteShowWrapper then return end
-    local wrapper=function(self,resultID,...)
-        if A.db.persistApplicationNote and resultID then
-            local info=C_LFGList.GetSearchResultInfo(resultID)
-            local activityID=info and info.activityIDs and info.activityIDs[1]
-            if activityID then self.activityID=activityID end
+    local current=_G.LFGListApplicationDialog_Show
+    if not A.db.persistApplicationNote then
+        if A.noteShowWrapper and current==A.noteShowWrapper then
+            _G.LFGListApplicationDialog_Show=A.noteShowOriginal
+            A.noteShowWrapper=nil; A.noteShowOriginal=nil
         end
-        return original(self,resultID,...)
+        return
     end
-    A.noteShowWrapper=wrapper
-    _G.LFGListApplicationDialog_Show=wrapper
+    if A.noteShowWrapper or type(current)~='function' then return end
+    A.noteShowOriginal=current
+    A.noteShowWrapper=function(self,resultID)
+        if not A.db.persistApplicationNote then return securecallfunction(current,self,resultID) end
+        if resultID then
+            local info=C_LFGList.GetSearchResultInfo(resultID)
+            if not info then return end
+            self.resultID=resultID
+            self.activityID=info.activityIDs and info.activityIDs[1] or info.activityID
+        end
+        securecallfunction(LFGListApplicationDialog_UpdateRoles,self)
+        securecallfunction(StaticPopupSpecial_Show,self)
+    end
+    _G.LFGListApplicationDialog_Show=A.noteShowWrapper
 end
 function A.SetPersistNote(value)
     A.db.persistApplicationNote=not not value

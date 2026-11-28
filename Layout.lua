@@ -198,7 +198,7 @@ local function renderLock(button,locked)
     end
 end
 function A.AddLock(f,kind)
-    local b=A.Button(f,'',24,24); b:SetPoint('TOPRIGHT',-36,-8)
+    local b=A.Button(f,'',A.headerButtonSize,A.headerButtonSize); b:SetPoint('RIGHT',f.close,'LEFT',-4,0)
     b.lockLines={}
     local function line(x,y,w,h)
         local t=b:CreateTexture(nil,'OVERLAY')
