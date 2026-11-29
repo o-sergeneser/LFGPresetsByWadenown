@@ -38,11 +38,11 @@ for(const version of ['1.0.0','1.0.1','1.0.2','1.0.3']) {
  assert(notes.startsWith(`## ${version}`));
  assert.strictEqual((notes.match(/^## /gm)||[]).length,1);
  assert(!notes.includes('## Unreleased'));
- assert(notes.includes('[Full changelog]') && notes.includes('[Previous releases]'));
+ assert(!notes.includes('[Full changelog]') && !notes.includes('[Previous releases]'));
 }
 assert.throws(()=>extractChangelog(history,'9.9.9'));
 assert.throws(()=>extractChangelog('## 1.0.0\n','1.0.0'));
 assert.throws(()=>extractChangelog('## 1.0.0\na\n## 1.0.0\nb','1.0.0'));
 assert(meta.includes('filename: RELEASE_CHANGELOG.md'));
 assert(fs.readFileSync('.github/workflows/release.yml','utf8').includes('node tests/release-changelog.cjs'));
-console.log('PASS: release notes isolate the exact version, exclude unreleased/history, link history and reject missing/duplicate/empty sections');
+console.log('PASS: release notes isolate the exact version, exclude unreleased/history and repository footers, and reject missing/duplicate/empty sections');

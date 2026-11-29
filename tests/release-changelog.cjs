@@ -9,8 +9,7 @@ function extractChangelog(source, version) {
   });
   assert.strictEqual(matches.length, 1, `Expected one changelog section for ${version}`);
   assert(matches[0].split('\n').slice(1).join('\n').trim(), 'Release notes must not be empty');
-  const repo = 'https://github.com/o-sergeneser/LFGPresetsByWadenown';
-  return matches[0].trim() + `\n\n[Full changelog](${repo}/blob/main/CHANGELOG.md) · [Previous releases](${repo}/releases)\n`;
+  return matches[0].trim() + '\n';
 }
 
 if (require.main === module) {

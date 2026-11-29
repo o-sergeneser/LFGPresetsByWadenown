@@ -4,7 +4,7 @@
 
 - Reworked application-note persistence to reduce interference with Blizzard's protected UI actions. The feature remains available without requiring EnhanceQoL.
 - Reduced every window close button to 24 × 24, matching the lock button and its vertical alignment.
-- Release uploads now include only the matching version's changelog, with links to the full history and previous releases.
+- Release uploads now include only the matching version's changelog.
 
 ## 1.0.2 - Whisper Templates
 
