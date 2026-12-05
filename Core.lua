@@ -32,7 +32,7 @@ function A.Update()
             if show then
                 local target=preview and A.options or anchor
                 A.Activate(k); A.RefreshCards()
-                if not f.dragging and not (A.editor.dragging and A.editor.kind==k) then
+                if not f.dragging and not f.resizing and not (A.editor.dragging and A.editor.kind==k) then
                     local position=A.db.settings[k].position
                     local linked=A.db.settings[k].attached and k==kind and anchor
                     if linked then
@@ -48,7 +48,7 @@ function A.Update()
                 A.StackAbove(f,target)
                 f:Show()
                 if A.editor:IsShown() and A.editor.owner==f then A.StackAbove(A.editor,f) end
-                if A.editor:IsShown() and A.editor.owner==f and A.EditorFollows(k) and not f.dragging and not A.editor.dragging then A.Dock(A.editor,f) end
+                if A.editor:IsShown() and A.editor.owner==f and A.EditorFollows(k) and not f.dragging and not A.editor.dragging and not f.resizing then A.Dock(A.editor,f) end
             else f:Hide() end
         end
     end
@@ -84,10 +84,14 @@ events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("DISPLAY_SIZE_CHANGED")
 events:RegisterEvent("UI_SCALE_CHANGED")
+events:RegisterEvent('CHALLENGE_MODE_MAPS_UPDATE')
+events:RegisterEvent('MYTHIC_PLUS_CURRENT_AFFIX_UPDATE')
+events:RegisterEvent('PLAYER_ENTERING_WORLD')
 events:SetScript("OnEvent",function(_,event,name)
     if event=="ADDON_LOADED" and name==addonName then
         if not A.Initialize() then return end
         A.uiReady=false
+        A.RequestSeasonDungeons()
         A.BuildUI()
         A.BuildOptions()
         A.uiReady=true
@@ -97,8 +101,13 @@ events:SetScript("OnEvent",function(_,event,name)
         SLASH_LFGPRESETSBYWADENOWN4="/lfp"
         SlashCmdList.LFGPRESETSBYWADENOWN=function() A.OpenOptions() end
         attach()
-    elseif event=="ADDON_LOADED" or event=="PLAYER_LOGIN" then attach()
+    elseif event=='CHALLENGE_MODE_MAPS_UPDATE' or event=='MYTHIC_PLUS_CURRENT_AFFIX_UPDATE' then
+        A.RefreshSeasonDungeons()
+    elseif event=="ADDON_LOADED" or event=="PLAYER_LOGIN" then
+        if event=='PLAYER_LOGIN' then A.RequestSeasonDungeons() end
+        attach()
     else
+        if event=='PLAYER_ENTERING_WORLD' then A.RequestSeasonDungeons() end
         if event=='PLAYER_REGEN_ENABLED' then A.InstallNotePersistence(); A.InstallPVELauncher(); A.InstallWhisperControls() end
         A.Update()
     end

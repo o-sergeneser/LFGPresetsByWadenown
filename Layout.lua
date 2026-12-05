@@ -94,7 +94,7 @@ function A.WatchDock()
         local current=e.owner
         if not e:IsShown() or not current or not current:IsShown() or
             not A.db.settings[e.kind].attached or not A.EditorFollows(e.kind) then A.WatchDock(); return end
-        if e.dragging or current.dragging then return end
+        if e.dragging or current.dragging or current.resizing then return end
         local x,y,w,h,s=bounds(current)
         local sw,sh=UIParent:GetWidth(),UIParent:GetHeight()
         if x~=lastX or y~=lastY or w~=lastW or h~=lastH or s~=lastScale or sw~=lastSW or sh~=lastSH then
@@ -122,7 +122,7 @@ function A.AddDrag(f,kind)
     A.BlockMouseThrough(header)
     header:SetScript('OnDragStart',function()
         local k=kind or f.kind
-        if not k or InCombatLockdown() then return end
+        if not k or InCombatLockdown() or f.resizing then return end
         local independentEditor=f==A.editor and not A.EditorFollows(k)
         if A.db.settings[k].locked and not independentEditor then return end
         f.dragging=k; f:StartMoving()

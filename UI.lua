@@ -197,15 +197,29 @@ A.previewCaches={}
 function A.RefreshCards()
     if not A.kind then return end
     local f=A.panel
+    if f.refreshing then return end
+    f.refreshing=true
     local count=#A.db.presets[A.kind]
-    local overflow=count>5
-    local viewport=overflow and 366 or 330
-    if A.kind=='whisper' and not overflow then viewport=math.max(1,count*67-5) end
+    local padding=A.kind=='whisper' and 92 or 118
+    local minimum=count>5 and 366 or 330
+    if A.kind=='whisper' and count<=5 then minimum=math.max(1,count*67-5) end
+    if A.kind=='whisper' then f:SetHeight(minimum+padding)
+    else A.SetWindowMinimum(f,minimum+padding) end
+    local viewport=f:GetHeight()-padding
+    local positions,tags={},{}
+    local contentHeight=0
+    for i,p in ipairs(A.db.presets[A.kind]) do
+        tags[i]=A.kind=='application' and A.GetDungeonTags(p) or {}
+        if #tags[i]>0 then contentHeight=contentHeight+A.dungeonBadgeSize/2 end
+        positions[i]=contentHeight
+        contentHeight=contentHeight+62+(i<count and 5 or 0)
+    end
+    contentHeight=math.max(1,contentHeight)
+    local overflow=contentHeight>viewport
     local width=overflow and 300 or 320
     A.SetText(f.heading,A.names[A.kind])
-    f:SetHeight(viewport+(A.kind=='whisper' and 92 or 118))
     f.scroll:SetSize(width,viewport)
-    f.content:SetSize(width,math.max(1,count*67-5))
+    f.content:SetSize(width,contentHeight)
     f.scroll.ScrollBar:SetShown(overflow)
     A.SizeListThumb(f)
     local addedRows=false
@@ -214,7 +228,7 @@ function A.RefreshCards()
         addedRows=true
     end
     if addedRows then A.ApplyTheme() end
-    local maxScroll=math.max(0,count*67-5-viewport)
+    local maxScroll=math.max(0,contentHeight-viewport)
     local offset=math.min(f.scroll:GetVerticalScroll(),maxScroll)
     f.scroll.ScrollBar:SetMinMaxValues(0,maxScroll)
     f.scroll.ScrollBar:SetValue(offset)
@@ -223,6 +237,9 @@ function A.RefreshCards()
         row:SetShown(i<=count)
         if i<=count then
             local p = A.Get(A.kind,i)
+            local tagged=#tags[i]>0
+            row:ClearAllPoints(); row:SetPoint('TOPLEFT',0,-positions[i])
+            if A.kind=='application' then A.UpdateDungeonBadges(row,tags[i]) end
             if row.activate then
                 local filled=p.note and p.note:find('%S') and #p.note<=255
                 row.activate:SetEnabled(not not filled)
@@ -237,18 +254,19 @@ function A.RefreshCards()
             local title = p.title or ""
             local _,fontSize=row.body:GetFont()
             local cache=A.previewCaches[row]
-            if not cache or cache.title~=title or cache.body~=body or cache.width~=width or cache.language~=A.db.language or cache.fontSize~=fontSize then
+            if not cache or cache.title~=title or cache.body~=body or cache.width~=width or cache.language~=A.db.language or cache.fontSize~=fontSize or cache.tagged~=tagged then
                 row:SetWidth(width)
                 local titleEmpty=not title:find('%S')
                 local bodyEmpty=not body:find('%S')
                 row.title:SetShown(not app)
                 if not app then preview(not titleEmpty and title or (bodyEmpty and A.L("Empty Template") or ""),row.title,width-66) end
-                row.body:ClearAllPoints(); row.body:SetPoint("TOPLEFT",12,app and -16 or -28)
-                descriptionPreview(not bodyEmpty and body or (app and A.L('Empty Template') or ''),row.body,width-(A.kind=='whisper' and 164 or 66))
-                A.previewCaches[row]={title=title,body=body,width=width,language=A.db.language,fontSize=fontSize}
+                row.body:ClearAllPoints(); row.body:SetPoint("TOPLEFT",12,tagged and -(A.dungeonBadgeSize/2+9) or app and -16 or -28)
+                descriptionPreview(not bodyEmpty and body or (app and A.L('Empty Template') or ''),row.body,width-(A.kind=='whisper' and 92 or 66))
+                A.previewCaches[row]={title=title,body=body,width=width,language=A.db.language,fontSize=fontSize,tagged=tagged}
             end
         end
     end
+    f.refreshing=nil
 end
 function A.SaveEditor()
     local e = A.editor
@@ -257,10 +275,11 @@ function A.SaveEditor()
     if e.isNew then
         e.index=A.Append(e.kind,e.titleBox:GetText(),e.bodyBox:GetText())
     else A.Store(e.kind,e.index,e.titleBox:GetText(),e.bodyBox:GetText()) end
+    if e.kind=='application' then A.SaveDungeonTags(A.Get(e.kind,e.index)) end
     A.Activate(e.kind); A.RefreshCards(); e:Hide()
     if e.isNew then
         local f=A.panels[e.kind]
-        f.scroll:SetVerticalScroll(math.max(0,#A.db.presets[e.kind]*67-5-f.scroll:GetHeight()))
+        f.scroll.ScrollBar:SetValue(math.max(0,f.content:GetHeight()-f.scroll:GetHeight()))
     end
 end
 local function field(e, multiline)
@@ -330,6 +349,8 @@ function A.OpenEditor(index,isNew)
     e.bodyLabel:ClearAllPoints(); e.bodyLabel:SetPoint("TOPLEFT",16,app and -55 or -128)
     e.bodyHolder:ClearAllPoints(); e.bodyHolder:SetPoint("TOPLEFT",16,app and -77 or -150)
     e:SetHeight(app and 326 or 399)
+    if e.kind=='application' then A.RefreshSeasonDungeons() end
+    A.PrepareDungeonEditor(p)
     e.bodyBox:SetMaxBytes(e.kind=="whisper" and 255 or 0)
     e.bodyBox:SetMaxLetters(e.kind=="application" and 63 or 255)
     e.titleBox:SetText(app and "" or (p.title or ""))
@@ -355,6 +376,13 @@ local function buildPanel(kind)
     local f = A.panel
     if kind~="whisper" then label(f,"LFG Templates By Wadenown",14,-39,"GameFontDisableSmall") end
     f.kind=kind
+    if kind~='whisper' then A.EnableVerticalResize(f,448,'panel:'..kind) end
+    f:HookScript('OnSizeChanged',function()
+        if not f.scroll or not f.content then return end
+        local previous=A.kind
+        A.Activate(kind); A.RefreshCards()
+        if previous then A.Activate(previous) else A.kind=nil end
+    end)
     f:SetScript("OnHide",function()
         if A.keepOpen then A.keepOpen[kind]=nil end
         if A.editor and A.editor.owner==f then A.editor:Hide() end
@@ -385,15 +413,23 @@ local function buildPanel(kind)
         end)
         row:SetScript("OnLeave",function() A.GetTooltip():Hide() end)
         local b = button(row,"",36,34); b:SetPoint("BOTTOMRIGHT",-7,8)
+        if kind=='whisper' then
+            b:SetSize(28,26); b:ClearAllPoints(); b:SetPoint('TOPRIGHT',-8,-5)
+        end
         row.action=b
         for n=1,2 do
             local square=CreateFrame("Frame",nil,b,"BackdropTemplate")
-            square:SetSize(16,18); square:SetPoint("BOTTOMLEFT",7+(n-1)*5,5+(n-1)*5)
+            if kind=='whisper' then
+                square:SetSize(12,14); square:SetPoint('BOTTOMLEFT',5+(n-1)*4,4+(n-1)*4)
+            else
+                square:SetSize(16,18); square:SetPoint("BOTTOMLEFT",7+(n-1)*5,5+(n-1)*5)
+            end
             skin(square,true); A.roles[square]='copyGlyph'
             square:SetBackdropBorderColor(1,.82,0,1)
         end
         local gear=b:CreateTexture(nil,"OVERLAY")
-        gear:SetTexture("Interface\\Buttons\\UI-OptionsButton"); gear:SetSize(16,16); gear:SetPoint("TOPRIGHT",3,3)
+        gear:SetTexture("Interface\\Buttons\\UI-OptionsButton")
+        gear:SetSize(kind=='whisper' and 12 or 16,kind=='whisper' and 12 or 16); gear:SetPoint("TOPRIGHT",3,3)
         b:HookScript("OnEnter",function()
             local tooltip=A.GetTooltip()
             tooltip:SetOwner(b,"ANCHOR_RIGHT"); tooltip:SetText(A.L("Copy / Edit Template")); A.ShowTooltip()
@@ -401,9 +437,10 @@ local function buildPanel(kind)
         b:HookScript("OnLeave",function() A.GetTooltip():Hide() end)
         b:SetScript("OnClick",function() A.Activate(kind); A.OpenEditor(i) end)
         if kind=='whisper' then
-            local activate=button(row,'Set Active',96,26)
+            local activate=button(row,'Set Active',68,20)
             A.buttons[activate].textOffsetY=-1
-            activate:SetPoint('RIGHT',row,'RIGHT',-52,0)
+            A.buttons[activate].fontAdjustment=0
+            activate:SetPoint('BOTTOMRIGHT',-7,6)
             activate:SetMotionScriptsWhileDisabled(true)
             activate:SetScript('OnClick',function() A.ToggleActiveWhisper(i) end)
             activate:HookScript('OnEnter',function()
@@ -460,11 +497,13 @@ function A.BuildUI()
     e.titleHolder,e.titleBox=field(e,false); e.titleHolder:SetSize(e:GetWidth()-32,38); e.titleHolder:SetPoint("TOPLEFT",16,-77)
     e.bodyLabel=label(e,"Description",16,-128)
     e.bodyHolder,e.bodyBox=field(e,true); e.bodyHolder:SetSize(e:GetWidth()-32,148)
+    A.BuildDungeonPicker(e)
     e.titleBox:SetScript("OnTabPressed",function() e.bodyBox:SetFocus() end)
     e.bodyBox:SetScript("OnTabPressed",function() if not A.IsNoteKind(e.kind) then e.titleBox:SetFocus() end end)
     local hint=label(e,"Ctrl+C to copy, save and close.",16,0,"GameFontHighlightSmall")
-    hint:ClearAllPoints(); hint:SetPoint("BOTTOM",0,64)
-    e.counter=label(e,"",16,0,"GameFontDisableSmall"); e.counter:ClearAllPoints(); e.counter:SetPoint("BOTTOM",0,81)
+    e.counter=label(e,"",16,0,"GameFontDisableSmall")
+    e.counter:ClearAllPoints(); e.counter:SetPoint('TOP',e.bodyHolder,'BOTTOM',0,-8)
+    hint:ClearAllPoints(); hint:SetPoint('TOP',e.counter,'BOTTOM',0,-4)
     local function count()
         local app=A.IsNoteKind(e.kind)
         local titleLength,bodyLength=strlenutf8(e.titleBox:GetText()),strlenutf8(e.bodyBox:GetText())

@@ -11,5 +11,10 @@ ignore:
   - .gitattributes
   - .pkgmeta
   - Media/Icon.png
+  - Media/Flags/gb-85x18.tga
+  - Media/Flags/gb-user.tga
+  - Media/Flags/tr-user.tga
+  - Media/Flags/gb-simplified.tga
+  - Media/Flags/gb-smooth-v2.tga
   - CHANGELOG.md
   - RELEASE_CHANGELOG.md

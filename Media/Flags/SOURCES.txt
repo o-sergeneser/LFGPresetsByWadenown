@@ -1,7 +1,35 @@
-flag-icons v7.5.0 by Panayiotis Lipiridis (MIT)
+Active language buttons: gb-balanced-v3.tga and tr-85x18.tga.
+GB balanced revision: broader red diagonal cores, thinner soft off-white diagonal edging; edited using built-in Imagegen on 2026-12-05.
+Source, prompt and preview: tests/fixtures/flags/gb-balanced-source.png, gb-balanced-prompt.txt and gb-balanced-85x18.png.
+The 340x72 GB artwork is displayed at 85x18 with trilinear texture filtering. TR remains unchanged.
+
+Earlier smooth revision: gb-smooth-v2.tga.
+GB smooth revision: slightly broader diagonal bands and antialiased edges, edited using built-in Imagegen on 2026-12-05.
+Source and final prompt: tests/fixtures/flags/gb-smooth-source.png and gb-smooth-prompt.txt.
+Native-size preview: tests/fixtures/flags/gb-smooth-85x18.png.
+GB uses area-averaged 340x72 artwork in a transparent 512x128 RGBA TGA, displayed at 85x18. This retains 4x detail for UI scaling. TR remains unchanged.
+
+Earlier simplified GB: gb-simplified.tga.
+GB: simplified from the supplied flag using built-in Imagegen, 2026-12-05; slimmer diagonal bands and a clearer central cross for the narrow button.
+Generated source: tests/fixtures/flags/gb-simplified-source.png.
+Final prompt: tests/fixtures/flags/gb-simplified-prompt.txt.
+Native preview: tests/fixtures/flags/gb-simplified-85x18.png.
+The GB source is fitted to 85x18 during conversion. The supplied TR pixels remain unchanged.
+
+Earlier 85x18 buttons: gb-85x18.tga and tr-85x18.tga.
+Source: user-supplied GB_85x18.png and TR_85x18.png, provided on 2026-12-05.
+Unmodified PNGs: tests/fixtures/flags/user-gb-85x18.png and user-tr-85x18.png.
+Converted by tests/convert-flags.cjs without resizing or cropping: native 85x18 pixels in the top-left of a transparent 128x32 RGBA TGA. The UI samples only the original 85x18 area and displays it at 85x18.
+
+Earlier language buttons: gb-user.tga and tr-user.tga.
+Source: user-supplied gb-flag.png and tr-flag.png, provided on 2026-12-05.
+Unmodified source PNGs are preserved as tests/fixtures/flags/user-gb.png and user-tr.png.
+Previously converted to 256x64 RGBA TGA, fitting the visible flag to the wide button and retaining transparent rounded corners.
+
+Legacy gb.tga and tr.tga: flag-icons v7.5.0 by Panayiotis Lipiridis (MIT)
 https://github.com/lipis/flag-icons/tree/v7.5.0
 United Kingdom: https://raw.githubusercontent.com/lipis/flag-icons/v7.5.0/flags/4x3/gb.svg
 Turkiye: https://raw.githubusercontent.com/lipis/flag-icons/v7.5.0/flags/4x3/tr.svg
 License: https://raw.githubusercontent.com/lipis/flag-icons/v7.5.0/LICENSE
 Downloaded SVG artwork rendered to 64x48 and padded with transparency to 64x64 TGA for WoW.
-Original artwork is preserved under tests/fixtures/flags; conversion uses tests/convert-flags.cjs.
+Legacy original artwork is preserved under tests/fixtures/flags.

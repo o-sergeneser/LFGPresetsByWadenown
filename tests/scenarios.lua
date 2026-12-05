@@ -274,7 +274,7 @@ A.themeButtons.classic.scripts.OnMouseDown(); A.themeButtons.classic.scripts.OnM
 assert(A.buttons[A.themeButtons.classic].inset)
 A.SetTheme('modern')
 assert(A.buttons[A.themeButtons.modern].inset and not A.buttons[A.themeButtons.classic].inset)
-assert(done.background[3]>done.background[1] and done:GetWidth()==130 and done:GetHeight()==30)
+assert(done.background[3]>done.background[1] and done:GetWidth()==92 and done:GetHeight()==26)
 A.themeButtons.modern.scripts.OnEnter(); A.themeButtons.modern.scripts.OnLeave()
 assert(A.buttons[A.themeButtons.modern].inset)
 print('PASS: heading separator, shared button variants, Classic/Modern palettes, hover/press/release, persistent inset theme selection without arrows')

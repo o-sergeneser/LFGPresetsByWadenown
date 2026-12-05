@@ -142,7 +142,7 @@ function A.PaintButton(b)
         if isClassic then b.text:SetTextColor(1,.83,.25) else b.text:SetTextColor(.65,.90,1) end
     else b.text:SetTextColor(p.text[1],p.text[2],p.text[3]) end
     local yellow=isClassic and (selected or variant=='normal' or variant=='primary')
-    A.ApplyFont(b.text,yellow and 0 or 2)
+    A.ApplyFont(b.text,state.fontAdjustment or (yellow and 0 or 2))
     local shift=inset and not selector
     b.text:ClearAllPoints(); b.text:SetPoint('CENTER',shift and 1 or 0,(shift and -1 or 0)+(state.textOffsetY or -1))
     state.grain:SetVertexColor(isClassic and .65 or .55,isClassic and .50 or .70,isClassic and .30 or .80)

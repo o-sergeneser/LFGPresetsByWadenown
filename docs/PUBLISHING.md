@@ -31,11 +31,11 @@ The project uses https://github.com/o-sergeneser/LFGPresetsByWadenown and CurseF
 1. Test the addon in game and run the README validation commands.
 2. Update `## Version` in the TOC and add changes to CHANGELOG.md.
 3. Commit and push to GitHub.
-4. Push an annotated tag matching the TOC version. For version 1.0.2:
+4. Push an annotated tag matching the TOC version. For version 1.0.4:
 
 ```text
-git tag -a v1.0.2 -m "Release 1.0.2: Whisper Templates"
-git push origin v1.0.2
+git tag -a v1.0.4 -m "Release 1.0.4: Dungeon Tags"
+git push origin v1.0.4
 ```
 
 5. The Package and release workflow validates, packages with BigWigs Packager and uploads to GitHub Releases and CurseForge. Missing project ID/token or a tag/TOC version mismatch stops the job before upload.
@@ -47,6 +47,8 @@ GitHub's automatically generated Source code (zip) is a source snapshot. Users s
 ## Project screenshots and description
 
 The 1.0.2 Whisper Templates screenshot is `docs/screenshots/Whisper-Templates.png`. It is embedded in the release changelog and README with a versioned GitHub URL, and excluded from the installed addon ZIP. Updated CurseForge description HTML is prepared in `docs/CurseForge-Description.html`. Description edits and gallery uploads must be published separately through the CurseForge Authors Console; the file-release workflow does not update those project fields.
+
+For 1.0.4, `docs/screenshots/Dungeon-Tags.png` is hosted in the CurseForge gallery at `https://media.forgecdn.net/attachments/2339/834/dungeon-tags-png.png`. Use that image directly in the release notes. Current release changelogs must be self-contained and contain no GitHub links or redirects. The changelog extraction check enforces this for 1.0.4. Exclude superseded flag textures from release packages while retaining the source history in the repository.
 
 ## References
 

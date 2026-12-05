@@ -1,6 +1,6 @@
 A={}; UISpecialFrames={}; SlashCmdList={}; mockFrames={}; mockMetrics={measurements=0}; local focus
 local methods={}
-local nilFields={activate=true,ExpirationTime=true,CancelButton=true,resultID=true,SearchPanel=true,ScrollBox=true,kind=true,owner=true,dragging=true,dockSide=true,Low=true,High=true,returnHeld=true}
+local nilFields={activate=true,ExpirationTime=true,CancelButton=true,resultID=true,SearchPanel=true,ScrollBox=true,kind=true,owner=true,dragging=true,dockSide=true,Low=true,High=true,returnHeld=true,refreshing=true,resizing=true,sizing=true,dungeonBadges=true}
 local mt={__index=function(_,k) if nilFields[k] then return nil end; return methods[k] or function() end end}
 function CreateFrame(_,name,parent,template)
  local f=setmetatable({scripts={},name=name,parent=parent,shown=true,text='',w=430,h=383},mt)
@@ -28,9 +28,16 @@ function methods:IsShown() return self.shown end
 methods.IsVisible=methods.IsShown
 function methods:SetPoint(...) self.point={...} end
 function methods:ClearAllPoints() self.point=nil end
-function methods:SetSize(w,h) self.w,self.h=w,h end
+function methods:SetSize(w,h)
+ local changed=self.w~=w or self.h~=h
+ self.w,self.h=w,h
+ if changed and self.scripts.OnSizeChanged then self.scripts.OnSizeChanged(self,w,h) end
+end
 function methods:SetWidth(w) self.w=w end
-function methods:SetHeight(h) self.h=h end
+function methods:SetHeight(h) self:SetSize(self.w,h) end
+function methods:SetResizable(value) self.resizable=value end
+function methods:SetResizeBounds(w,h,maxW,maxH) self.resizeBounds={w,h,maxW,maxH} end
+function methods:StartSizing(point) self.sizing=point end
 function methods:SetBackdrop(value) self.backdrop=value end
 function methods:SetBackdropColor(r,g,b,a) self.background={r,g,b,a} end
 function methods:GetWidth() return self.w end
@@ -68,9 +75,13 @@ end
 function methods:GetVerticalScroll() return rawget(self,'scrollOffset') or 0 end
 function methods:SetVerticalScroll(value) self.scrollOffset=value end
 function methods:StartMoving() self.moving=true end
-function methods:StopMovingOrSizing() self.moving=false end
+function methods:StopMovingOrSizing() self.moving=false; self.sizing=nil end
 function methods:CreateFontString() return CreateFrame('Font',nil,self) end
 methods.CreateTexture=methods.CreateFontString
+function methods:CreateAnimationGroup() return CreateFrame('AnimationGroup',nil,self) end
+function methods:CreateAnimation() return CreateFrame('Animation',nil,self) end
+function methods:Play() self.playing=true end
+function methods:Stop() self.playing=false end
 function methods:GetNumPoints() return self.point and 1 or 0 end
 function methods:GetPoint() return table.unpack(self.point) end
 function methods:SetEnabled(v) self.enabled=v end

@@ -16,6 +16,8 @@ local tr={
  ['Application Templates']='Başvuru Şablonları', ['Application Notes']='Başvuru Notları',
  ['Application Template']='Başvuru Şablonu', ['Edit Dungeon Template']='Dungeon Şablonu', ['Edit Raid Template']='Raid Şablonu',
  ['Empty Template']='Boş Şablon', ['Title']='Başlık', ['Description']='Açıklama', ['Note']='Not',
+ ['Dungeon tags']='Dungeon etiketleri',
+ ['Select dungeons for this note. Tags stay inside the addon.']='Bu not için dungeon seç. Etiketler yalnızca addon içinde kalır.',
  ['Save']='Kaydet', ['Delete']='Sil', ['Cancel']='İptal', ['Done']='Tamam', ['Reset']='Sıfırla',
  ['Yes, Delete']='Evet, Sil', ['No, Keep']='Hayır, Kalsın', ['Delete Template?']='Şablon Silinsin mi?',
  ['Are you sure you want to permanently delete this slot?']='Bu yuvayı kalıcı olarak silmek istediğine emin misin?',

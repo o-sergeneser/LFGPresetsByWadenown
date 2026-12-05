@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.4 - Dungeon Tags and Compact Controls
+
+You can now add dungeon tags to your application notes, making it easier to tell your notes apart and quickly choose the right one for each dungeon.
+
+### Dungeon tags for application notes
+
+- Choose one or more dungeons from the 4-by-2 icon grid in the note editor. Selected dungeons show a gold checkmark and a subtle highlight.
+- Saved dungeon icons sit along the upper edge of each note card, with readable abbreviations inside the icons.
+- Tags stay inside the addon and are not added to the note you copy for a group leader.
+- Dungeon choices follow the active Mythic+ season. When season information is unavailable, the icons are hidden and your saved tags are retained.
+
+![Dungeon tags help distinguish your application notes](https://media.forgecdn.net/attachments/2339/834/dungeon-tags-png.png)
+
+### More compact controls
+
+- Extend Application, Dungeon and Raid template lists vertically by dragging anywhere along the bottom edge. The yellow resize line appears only when hovered, and each list remembers its height.
+- Whisper Templates keeps its automatic height and starts scrolling after five notes.
+- Whisper cards now place a smaller Set Active / Deactivate button beneath the copy/edit button at the upper right, leaving more room for your message.
+- Reduced padding and the overall size of the Options window, and refreshed the language flag buttons.
+- Moved the application note counter and copy shortcut hint above the dungeon picker, and refined icon text alignment.
+- Existing templates and settings are preserved.
+
 ## 1.0.3 - Note Persistence and Window Fixes
 
 - Reworked application-note persistence to reduce interference with Blizzard's protected UI actions. The feature remains available without requiring EnhanceQoL.

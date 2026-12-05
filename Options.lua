@@ -6,9 +6,9 @@ local titles={application='Application Notes',dungeon='Dungeon Templates',raid='
 local descriptions={application='Shared across all applications.',dungeon='Dungeon group creation.',raid='Raid group creation.'}
 local function checkbox(parent,text,x,y,callback)
     local b=CreateFrame('CheckButton',nil,parent,'UICheckButtonTemplate')
-    b:SetSize(26,26); b:SetPoint('TOPLEFT',x,y)
-    local t=A.Label(b,text,30,-7,'GameFontHighlightSmall')
-    if text=='Attach To Blizzard Note' then t:SetWidth(96); t:SetWordWrap(true) end
+    b:SetSize(22,22); b:SetPoint('TOPLEFT',x,y)
+    local t=A.Label(b,text,26,-5,'GameFontHighlightSmall')
+    t:SetWidth(100); t:SetWordWrap(true)
     b:SetScript('OnClick',function() callback(b:GetChecked()) end)
     return b
 end
@@ -27,7 +27,7 @@ function A.SyncOptions()
 end
 function A.BuildOptions()
     A.preview={}; A.optionRows={}
-    local f=A.Window('LFGPresetsByWadenownOptions',660,616); A.options=f
+    local f=A.Window('LFGPresetsByWadenownOptions',620,504); A.options=f
     f:SetPoint('CENTER'); A.SetText(f.heading,'LFG Templates By Wadenown - Options')
     f:SetFrameStrata('FULLSCREEN_DIALOG')
     f:SetMovable(true)
@@ -38,29 +38,34 @@ function A.BuildOptions()
     header:SetScript('OnDragStop',function() f:StopMovingOrSizing() end)
     f.dragHeader=header
     table.insert(UISpecialFrames,'LFGPresetsByWadenownOptions')
-    A.Label(f,usage1,18,-53,'GameFontHighlightSmall')
-    local helpText=A.Label(f,usage2,18,-74,'GameFontHighlightSmall')
-    helpText:SetWidth(420); helpText:SetWordWrap(true)
-    f.persistNote=A.AddPersistCheckbox(f,453,-106)
+    local intro=A.Label(f,usage1,12,-43,'GameFontHighlightSmall')
+    intro:SetWidth(380); intro:SetWordWrap(true)
+    local helpText=A.Label(f,usage2,12,-63,'GameFontHighlightSmall')
+    helpText:SetWidth(330); helpText:SetWordWrap(true)
+    f.persistNote=A.AddPersistCheckbox(f,389,-91)
     local themeLabel=A.Label(f,'Theme:',0,0,'GameFontHighlightSmall')
-    themeLabel:ClearAllPoints(); themeLabel:SetPoint('TOPRIGHT',-160,-45)
+    themeLabel:ClearAllPoints(); themeLabel:SetPoint('TOPRIGHT',-152,-41)
     A.themeButtons={}
     for i,theme in ipairs({'classic','modern'}) do
-        local b=A.Button(f,theme=='classic' and 'Classic' or 'Modern',68,24)
-        b:SetPoint('TOPRIGHT',i==1 and -86 or -14,-38)
+        local b=A.Button(f,theme=='classic' and 'Classic' or 'Modern',62,22)
+        b:SetPoint('TOPRIGHT',i==1 and -82 or -12,-35)
         b.theme=theme; A.roles[b]='theme'; A.themeButtons[theme]=b
         b:SetScript('OnClick',function() A.SetTheme(theme) end)
     end
     local languageLabel=A.Label(f,'Language:',0,0,'GameFontHighlightSmall')
-    languageLabel:ClearAllPoints(); languageLabel:SetPoint('TOPRIGHT',-160,-71)
+    languageLabel:ClearAllPoints(); languageLabel:SetPoint('TOPRIGHT',-210,-66)
     A.languageButtons={}
     for i,language in ipairs({'en','tr'}) do
-        local b=A.Button(f,'',68,24,true)
-        b:SetPoint('TOPRIGHT',i==1 and -86 or -14,-64)
+        local b=A.Button(f,'',91,24,true)
+        b:SetPoint('TOPRIGHT',i==1 and -111 or -12,-61)
         b.language=language; A.roles[b]='language'; A.languageButtons[language]=b
         local flag=b:CreateTexture(nil,'OVERLAY')
-        flag:SetTexture('Interface\\AddOns\\LFGPresetsByWadenown\\Media\\Flags\\'..(language=='en' and 'gb' or 'tr')..'.tga')
-        flag:SetSize(16,16); flag:SetPoint('CENTER')
+        local texture=language=='en' and 'gb-balanced-v3' or 'tr-85x18'
+        local path='Interface\\AddOns\\LFGPresetsByWadenown\\Media\\Flags\\'..texture..'.tga'
+        if language=='en' then flag:SetTexture(path,nil,nil,'TRILINEAR')
+        else flag:SetTexture(path) end
+        flag:SetTexCoord(0,language=='en' and 340/512 or 85/128,0,18/32)
+        flag:SetSize(85,18); flag:SetPoint('CENTER')
         flag:SetSnapToPixelGrid(false); flag:SetTexelSnappingBias(0)
         b.flag=flag
         b:HookScript('OnEnter',function()
@@ -83,28 +88,29 @@ function A.BuildOptions()
     no:SetScript('OnClick',function() confirm:Hide() end)
     for i,kind in ipairs(order) do
         local row=CreateFrame('Frame',nil,f,'BackdropTemplate'); A.Skin(row)
-        row:SetSize(628,94); row:SetPoint('TOPLEFT',16,-136-(i-1)*102)
-        A.Accent(A.Label(row,titles[kind],14,-13,'GameFontNormalLarge'))
-        local description=A.Label(row,descriptions[kind],14,-49,'GameFontHighlightSmall')
-        description:ClearAllPoints(); description:SetPoint('LEFT',row,'TOPLEFT',14,-63)
-        row.auto=checkbox(row,'Open automatically',234,-7,function(value)
+        row:SetSize(596,76); row:SetPoint('TOPLEFT',12,-116-(i-1)*82)
+        local title=A.Accent(A.Label(row,titles[kind],10,-10,'GameFontNormalLarge'))
+        title:SetWidth(184); title:SetWordWrap(true)
+        local description=A.Label(row,descriptions[kind],10,-51,'GameFontHighlightSmall')
+        description:SetWidth(184); description:SetWordWrap(true)
+        row.auto=checkbox(row,'Open automatically',206,-5,function(value)
             A.SetAutomatic(kind,value)
         end)
-        row.attach=checkbox(row,kind=='application' and 'Attach To Blizzard Note' or 'Attach to LFG',367,-7,function(value)
+        row.attach=checkbox(row,kind=='application' and 'Attach To Blizzard Note' or 'Attach to LFG',332,-5,function(value)
             A.SetAttached(kind,value)
         end)
-        row.preview=checkbox(row,'Preview Panel',500,-7,function(value)
+        row.preview=checkbox(row,'Preview Panel',460,-5,function(value)
             A.preview[kind]=value or nil
             A.previewHidden=A.previewHidden or {}; A.previewHidden[kind]=not value
             A.Update()
         end)
-        row.lock=A.Button(row,'Lock Panel',116,28); row.lock:SetPoint('TOPLEFT',239,-49)
+        row.lock=A.Button(row,'Lock Panel',112,24); row.lock:SetPoint('TOPLEFT',210,-44)
         A.SetButtonStyle(row.lock,'secondary')
         row.lock:SetScript('OnClick',function() A.ToggleLock(kind) end)
-        local reset=A.Button(row,'Reset Position',122,28); reset:SetPoint('TOPLEFT',363,-49)
+        local reset=A.Button(row,'Reset Position',114,24); reset:SetPoint('TOPLEFT',336,-44)
         A.SetButtonStyle(reset,'tertiary'); row.resetPosition=reset
         reset:SetScript('OnClick',function() A.ResetPosition(kind) end)
-        local clear=A.Button(row,'Reset Templates',122,28); clear:SetPoint('TOPLEFT',493,-49)
+        local clear=A.Button(row,'Reset Templates',124,24); clear:SetPoint('TOPLEFT',460,-44)
         A.SetButtonStyle(clear,'destructive'); row.resetPresets=clear
         clear:SetScript('OnClick',function()
             confirm.kind=kind
@@ -119,15 +125,15 @@ function A.BuildOptions()
         A.SetText(message,'This clears all %d templates in this section.',#A.db.presets[confirm.kind])
     end
     local appearance=CreateFrame('Frame',nil,f,'BackdropTemplate'); A.Skin(appearance)
-    appearance:SetSize(628,112); appearance:SetPoint('TOPLEFT',16,-442)
-    A.Accent(A.Label(appearance,'Appearance',14,-12,'GameFontNormalLarge'))
+    appearance:SetSize(596,92); appearance:SetPoint('TOPLEFT',12,-362)
+    A.Accent(A.Label(appearance,'Appearance',10,-10,'GameFontNormalLarge'))
     local function slider(text,key,y,min,max)
-        A.Label(appearance,text,14,y,'GameFontHighlightSmall')
+        A.Label(appearance,text,10,y,'GameFontHighlightSmall')
         local s=CreateFrame('Slider',nil,appearance,'OptionsSliderTemplate')
-        s:SetPoint('TOPLEFT',245,y); s:SetSize(280,16); s:SetMinMaxValues(min,max)
+        s:SetPoint('TOPLEFT',220,y); s:SetSize(280,16); s:SetMinMaxValues(min,max)
         s:SetValueStep(.05); s:SetObeyStepOnDrag(true)
         if s.Low then s.Low:Hide() end; if s.High then s.High:Hide() end
-        local value=A.Label(appearance,'',550,y,'GameFontHighlightSmall')
+        local value=A.Label(appearance,'',530,y,'GameFontHighlightSmall')
         s:SetScript('OnValueChanged',function(_,v)
             A.db.appearance[key]=v; value:SetText(math.floor(v*100+.5)..'%')
             A.ApplyAppearance(); A.Update()
@@ -135,9 +141,9 @@ function A.BuildOptions()
         s:SetValue(A.db.appearance[key])
         value:SetText(math.floor(A.db.appearance[key]*100+.5)..'%')
     end
-    slider('Panel scale','scale',-43,.65,1.4)
-    slider('Background opacity','opacity',-78,.1,1)
-    local done=A.Button(f,'Done',130,30); done:SetPoint('BOTTOMRIGHT',-16,16)
+    slider('Panel scale','scale',-36,.65,1.4)
+    slider('Background opacity','opacity',-64,.1,1)
+    local done=A.Button(f,'Done',92,26); done:SetPoint('BOTTOMRIGHT',-12,12)
     A.SetButtonStyle(done,'primary'); f.done=done
     done:SetScript('OnClick',function() f:Hide() end)
     f:SetScript('OnHide',function()

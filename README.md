@@ -23,19 +23,25 @@ Blizzard restrictions prevent arbitrary template autofill into native fields. No
 
 Settings and templates use account-wide `LFGPresetsByWadenownDB` SavedVariables and are written to disk on normal logout/reload. This folder is loaded directly by WoW: no local build step or third-party addon dependency is required.
 
-Turkish labels keep common WoW terminology in English: Dungeon, Raid, Whisper, combat and reload. General interface actions remain Turkish. Language selectors show the UK and Türkiye flags with localized hover labels and a border indicating the current language.
+Turkish labels keep common WoW terminology in English: Dungeon, Raid, Whisper, combat and reload. General interface actions remain Turkish. The compact Options window is 620×504. Language selectors show the supplied UK and Türkiye flags at 85×18, with localized hover labels and a border indicating the current language. Whisper cards place a smaller activation button beneath the copy/edit button at the upper right, leaving more room for the message.
 
 ![Whisper Templates in Group Finder](https://raw.githubusercontent.com/o-sergeneser/LFGPresetsByWadenown/v1.0.2/docs/screenshots/Whisper-Templates.png)
 
 ## Bundled media
 
-The downloaded UK and Türkiye flags come from [flag-icons v7.5.0](https://github.com/lipis/flag-icons/tree/v7.5.0), under the MIT license. The original artwork was converted to padded 64×64 TGA textures for WoW; it was not redrawn. Attribution and the license are in `Media/Flags`. Original SVGs and preview PNGs remain in `tests/fixtures/flags` and are excluded from addon packages. To reconvert, install `@resvg/resvg-js` in tests with `npm install --prefix tests --no-save --package-lock=false @resvg/resvg-js` and run `node tests/convert-flags.cjs`.
+The current language buttons display a simplified GB flag and the supplied `TR_85x18.png`. GB was adapted with Imagegen for small-size readability: wider red diagonal cores, thinner soft off-white diagonal edging and a clear central cross. Its generated source, prompt and 85×18 preview are in `tests/fixtures/flags/gb-balanced-*`. GB stores 340×72 artwork inside a transparent 512×128 RGBA TGA, retaining 4× detail for UI scaling, and uses trilinear texture filtering; TR retains its supplied 85×18 pixels inside a 128×32 texture. Both display at 85×18, with UV coordinates excluding the padding. The supplied originals remain unchanged in `tests/fixtures/flags/user-gb-85x18.png` and `user-tr-85x18.png`. Earlier supplied artwork and the [flag-icons v7.5.0](https://github.com/lipis/flag-icons/tree/v7.5.0) assets with their MIT notice remain preserved. Source records are in `Media/Flags/SOURCES.txt`. Source files and previews under `tests` are excluded from addon packages. To reconvert the current flags, install `@resvg/resvg-js` in tests with `npm install --prefix tests --no-save --package-lock=false @resvg/resvg-js` and run `node tests/convert-flags.cjs`.
 
 PT Sans Narrow Bold is bundled under SIL Open Font License 1.1. Copyright (c) 2010 ParaType Ltd. The unmodified font and its license are in `Media/Fonts`. SharedMedia and global Blizzard font changes are not required. The native Group Finder launcher follows its neighboring tabs' font.
 
 `Media/Icon.tga` uses the supplied 32-pixel Wade icon at its native resolution. The Group Finder tab includes a 16-pixel copy beside its label and follows the rightmost visible native tab. The current CurseForge artwork is saved in `docs/branding/CurseForge-Icon-Templates.png`; the earlier artwork is preserved in `docs/branding/CurseForge-Icon.png`. Branding originals and preview PNGs are excluded from the install package.
 
 ## Development
+
+Application, Dungeon and Raid template lists can be extended vertically, including locked lists. Drag anywhere along the full bottom border to resize; its yellow line appears only while hovering that edge. Existing minimum heights and widths are retained, and taller lists show more cards. List heights are saved independently across reloads. Whisper Templates keeps its original automatic height: it grows through five slots, then scrolls from the sixth. Editors, Options and confirmation dialogs cannot be resized manually.
+
+Application notes can have multiple dungeon tags. When Mythic+ is active and Blizzard provides a complete eight-dungeon season, the note editor adds a 4×2 icon picker beneath the text field. Names, artwork and initials come from the game APIs; no season dungeon list is bundled. Abbreviations sit inside the bottom of each icon with an outlined font and shadow. Selected icons straddle the saved note card's upper border from the left, with the border behind them. Tags are saved separately from the note text and survive reloads. When season data is unavailable or incomplete, the picker and tags are hidden without deleting saved tag data. Tags from another season stay hidden until reassigned. The application editor expands automatically to fit the picker, without a manual resize handle.
+
+Selected dungeons in the editor show a gold checkmark on a dark corner badge and a faint gold tint, with a brief flash when selected. Dungeon icons on the saved note list are passive: they do not highlight, show tooltips or open the editor when clicked.
 
 Run from this directory with Node.js 22:
 

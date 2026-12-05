@@ -4,6 +4,7 @@ function A.IsNoteKind(kind) return kind == "application" or kind == "whisper" en
 function A.Initialize()
     if type(LFGPresetsByWadenownDB) ~= "table" then LFGPresetsByWadenownDB = {} end
     A.db = LFGPresetsByWadenownDB
+    A.db.windowHeights = A.db.windowHeights or {}
     if A.db.schemaVersion and A.db.schemaVersion > 5 then
         print(A.L("LFG Templates By Wadenown: newer saved data detected; addon disabled."))
         return false
@@ -56,7 +57,10 @@ function A.DeletePreset(kind,id)
     return false
 end
 function A.ResetPresets(kind)
-    for i=1,#A.db.presets[kind] do A.Store(kind,i,"","") end
+    for i=1,#A.db.presets[kind] do
+        A.Store(kind,i,"","")
+        if kind=='application' then A.Get(kind,i).dungeonTags=nil end
+    end
     if A.editor and A.editor.kind==kind then A.editor:Hide() end
     A.RefreshAll()
 end

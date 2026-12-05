@@ -3,13 +3,15 @@
 ## Notes: Application, group listing and shared whisper templates. Copy listing text manually with Ctrl+C.
 ## Author: Wadenown
 ## IconTexture: Interface\AddOns\LFGPresetsByWadenown\Media\Icon.tga
-## Version: 1.0.3
+## Version: 1.0.4
 ## SavedVariables: LFGPresetsByWadenownDB
 Locale.lua
 Data.lua
 Fonts.lua
 Persistence.lua
 Themes.lua
+Resize.lua
+SeasonDungeons.lua
 UI.lua
 Layout.lua
 Options.lua
